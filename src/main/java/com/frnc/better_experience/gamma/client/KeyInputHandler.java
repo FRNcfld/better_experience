@@ -24,25 +24,52 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = BetterExperience.MOD_ID, value = Dist.CLIENT)
 public class KeyInputHandler
 {
+    /** 启动后是否已经处理过"配置里关着扩展"时残留的扩展值 (只做一次) */
+    private static boolean appliedInitialGammaState = false;
+
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event)
     {
         if (event.phase != TickEvent.Phase.END) return;
 
         Minecraft mc = Minecraft.getInstance();
+
+        // 配置里关着扩展时, options.txt 里可能还留着上次的 1000%; 启动后把它拉回原版范围,
+        // 否则滑块和文件里仍是扩展值, 看起来就像开关没生效。放在玩家判断之前, 标题界面也会处理
+        if (!appliedInitialGammaState)
+        {
+            appliedInitialGammaState = true;
+
+            OptionInstance<Double> gamma = mc.options.gamma();
+            if (ExtendedGamma.isEnabled())
+            {
+                // 文件里的值可能就是上次关闭扩展时写回的基准, 先记下来, 否则本会话关闭扩展会掉回兜底值
+                ExtendedGamma.initializeBaseline(gamma.get());
+            }
+            else
+            {
+                gamma.set(ExtendedGamma.effectiveGamma(gamma.get()));
+            }
+        }
+
         if (mc.player == null || mc.screen != null) return;
 
         if (!ClientHandler.TOGGLE_KEY.consumeClick()) return;
 
-        boolean enabled = ExtendedGamma.toggle();
+        // 开关直接改存储值: 关闭时写回原版范围内的基准, 打开时恢复关闭前记住的扩展值
+        OptionInstance<Double> gamma = mc.options.gamma();
+        double applied = ExtendedGamma.toggle(gamma.get());
+        gamma.set(applied);
+
+        boolean enabled = ExtendedGamma.isEnabled();
 
         // 从开到关时回显"现在实际生效的亮度": 只报一句"已关闭"的话, 玩家看着仍然很亮的画面
-        // 会以为关失败了 —— 实际生效的是回退后的基准值, 而这个值通常既不是存储值也不是 0
+        // 会以为关失败了 —— 实际生效(并已写回滑块)的是回退后的基准值, 通常既不是原扩展值也不是 0
         mc.player.displayClientMessage(
                 Component.translatable(enabled
                                 ? "message.better_experience.extended_gamma.enabled"
                                 : "message.better_experience.extended_gamma.disabled",
-                        Math.round(ExtendedGamma.baselineGamma() * 100.0D))
+                        Math.round(applied * 100.0D))
                         .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.RED),
                 true);
     }

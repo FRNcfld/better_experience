@@ -13,25 +13,26 @@ import net.minecraft.util.Mth;
  * {@link ExtendedGammaValueSet}, 让取值范围可以随时切换; 配置项 {@code extendedGammaEnabled}
  * 只决定这个开关的<strong>初值</strong>。
  *
- * <p><strong>开关只决定"这个值生不生效", 不碰存储的亮度值本身</strong>:
+ * <p><strong>开关直接控制 {@code Options.gamma} 的存储值</strong>, 而不只是渲染结果:
  * <ul>
- *   <li>滑块任何时候都能拖到 1000%（取值集合恒为 0–10, 见 {@link ExtendedGammaValueSet}）, 与开关无关;</li>
- *   <li>拖出来的值原样存进 options.txt, 开关来回切不会改动它, 所以重启后依然是玩家设的那个值;</li>
- *   <li>真正生效的亮度由 {@link #effectiveGamma(double)} 决定: 开关打开时用设置值,
- *       关闭时回到 {@link #baselineGamma()} —— 玩家最后一次设定的原版范围内亮度,
- *       <strong>而不是</strong>把存储值压到 100%（那种做法在存储值已经是 1000% 时等于顶到最亮）;</li>
+ *   <li>打开时滑块 / 热键可把值调到 1000%（取值集合恒为 0–10, 见 {@link ExtendedGammaValueSet}）;</li>
+ *   <li>关闭时把存储值写回 {@link #baselineGamma()} —— 玩家最后一次在关闭状态下设定的原版范围内亮度。
+ *       因此视频设置里的滑块和 options.txt 也会回到原版范围, 而不是"值仍停在 1000%、只是不生效";</li>
+ *   <li>关闭前记住当时的扩展值, 重新打开时原样恢复 —— 来回切不会丢玩家调好的亮度;</li>
  *   <li>关闭期间「调整亮度」热键也不放行 (见 {@code gamma/client/KeyInputHandler}):
- *       "关了还能调"会让玩家以为自己没关成功。滑块本身不受影响 —— 那属于原版界面, 本方管不到,
- *       而且改的只是存储值, 关着的时候不参与渲染。</li>
+ *       "关了还能调"会让玩家以为自己没关成功。</li>
  * </ul>
  *
- * <p>生效亮度的拦截点是 {@code LightTexture#updateLightTexture}——那是原版<strong>唯一把
- * {@code options.gamma()} 的值用于渲染的地方</strong> (已对整个 Minecraft 源码核实: 另一处
- * {@code VideoSettingsScreen} 只是把该选项交给界面, 并不取值), 见
- * {@link com.frnc.better_experience.mixin.GammaLightTextureMixin}。在那里把值压回去, 而不是改存储值,
- * 正是"能调但不生效"能成立的原因。
+ * <p><strong>基准只在关闭状态下校准</strong>, 打开时不动。这一点很关键: 打开扩展后把值从 50% 一路滚到
+ * 1000% 的过程中必然经过 100% 附近, 若那时也校准, 关闭时就会"回到"接近 100%（原版最亮),
+ * 看起来就像开关没作用。
  *
- * <p>与其他功能的热键开关一致: 状态是会话级的, 热键切换只改内存态, 不写回配置文件。
+ * <p>除了改存储值, {@link com.frnc.better_experience.mixin.GammaLightTextureMixin} 还在
+ * {@code LightTexture#updateLightTexture} (原版唯一把 {@code options.gamma()} 用于渲染的地方)
+ * 把关闭状态下仍超出 100% 的值换成基准。它负责两条兜底路径: 启动时配置为关闭而 options.txt
+ * 还留着扩展值（首 tick 写回之前）, 以及关闭期间在界面里把滑块拖到 100% 以上。
+ *
+ * <p>与其他功能的热键开关一致: 开关状态是会话级的, 热键切换只改内存态, 不写回配置文件。
  *
  * <p><strong>「按住热键 + 滚轮」调值</strong>走 {@link #step(double, double)}: 它只算新值、只改存储值,
  * 与拖动滑块完全等价 (同样不碰开关)。<strong>开关关闭时这条入口整体不放行</strong> (由调用方提前返回)。
@@ -64,25 +65,51 @@ public final class ExtendedGamma
     private static final double FALLBACK_BASELINE = 0.5D;
 
     /**
-     * 「关掉扩展后应该回到的亮度」, 即玩家最后一次设定的<strong>原版范围内</strong>的值。
+     * 「关掉扩展后写回哪个亮度」, 即玩家最后一次在<strong>关闭状态下</strong>设定的原版范围内的值。
      *
      * <p>为什么不是 {@code min(stored, 1.0)}: 存储值被热键调到 10.0 之后, {@code min(10.0, 1.0) = 1.0} ——
      * 而 <strong>1.0 恰好是原版最亮</strong>。于是"关掉扩展"这个动作反而把画面顶到最亮, 看起来就像开关没作用。
      * 玩家真正期望的是"回到我开扩展之前用的那个亮度", 所以这里记的是那个值。
      *
-     * <p>由 {@link #syncBaseline(double)} 在每帧校准, 详见 {@link #effectiveGamma(double)}。
+     * <p>由 {@link #syncBaseline(double)} 在<strong>关闭状态</strong>下校准, 详见 {@link #effectiveGamma(double)}。
      */
     private static double vanillaBaseline = FALLBACK_BASELINE;
+
+    /** 关闭前记住的扩展值, 重新打开时恢复; {@code -1} 表示还没记过 */
+    private static double savedExtendedGamma = -1.0D;
 
     private ExtendedGamma()
     {
     }
 
-    /** 游戏内切换, 返回切换后的新状态 */
-    public static boolean toggle()
+    /**
+     * 游戏内切换。返回切换后应写入 {@code Options.gamma} 的亮度值 —— 调用方负责写进去。
+     *
+     * <p>关闭时先把当前值记下来, 再把存储值换成 {@link #baselineGamma()} (原版范围内的基准);
+     * 打开时恢复关闭前记住的值。这样开关直接控制的是伽马值本身, 滑块与 options.txt 都会跟着变。
+     *
+     * @param stored 切换前的存储值 (0.0–{@link ExtendedGammaValueSet#MAX_GAMMA})
+     * @return 切换后应写入 {@code Options.gamma} 的值
+     */
+    public static double toggle(double stored)
     {
-        enabled = !enabled;
-        return enabled;
+        if (enabled)
+        {
+            savedExtendedGamma = stored;
+
+            // 切换前就已经在原版范围内, 说明这个值本身就是玩家想要的"原版亮度", 直接拿它当基准。
+            // 只有超出 100% 的扩展值才需要沿用之前的基准 (否则会回退到 100% 最亮)
+            if (stored <= VANILLA_MAX_GAMMA)
+            {
+                vanillaBaseline = stored;
+            }
+
+            enabled = false;
+            return vanillaBaseline;
+        }
+
+        enabled = true;
+        return savedExtendedGamma >= 0.0D ? savedExtendedGamma : stored;
     }
 
     /** 当前开关状态 (供滚轮调值时的回显判断用) */
@@ -108,16 +135,13 @@ public final class ExtendedGamma
     }
 
     /**
-     * 实际用于渲染的亮度值。存储值不受影响, 所以开关来回切不会丢玩家设置。
+     * 实际用于渲染的亮度值 (由 {@code GammaLightTextureMixin} 调用)。
      *
-     * <p>基准<strong>每帧都跟着存储值走</strong> (只要它落在原版范围内), 关闭时给的是基准而不是存储值本身:
+     * <p>开关打开时原样返回存储值; 关闭时返回基准, 并<strong>只在关闭状态下</strong>用存储值校准基准:
      * <ul>
-     *   <li>玩家用原版滑块调到 0.8 → 基准跟着变成 0.8 → 之后关掉扩展回到的就是 0.8;</li>
-     *   <li>存储值被热键调到 10.0 (超出原版范围) → 基准不动 → 关掉扩展回到的是那之前的值,
-     *       而不是被顶到 1.0 最亮;</li>
-     *   <li>扩展<strong>一直关着</strong>时也要能校准, 所以同步放在开关判断<em>之前</em> ——
-     *       否则关闭状态下的早退会让基准永远停在 {@link #FALLBACK_BASELINE},
-     *       把玩家自己拖出来的 0.8 也一并吃掉。</li>
+     *   <li>关闭期间玩家把原版滑块调到 0.8 → 基准跟着变成 0.8 → 下次关掉扩展回到的就是 0.8;</li>
+     *   <li>打开期间存储值被热键调到 10.0 会经过 100% 附近, 但那时不校准 → 关闭时回到的仍是
+     *       打开扩展之前的值, 而不是被顶到 100% 最亮。</li>
      * </ul>
      *
      * @param stored 滑块上设置的值 (0.0–{@link ExtendedGammaValueSet#MAX_GAMMA})
@@ -125,14 +149,33 @@ public final class ExtendedGamma
      */
     public static double effectiveGamma(double stored)
     {
+        if (enabled)
+        {
+            return stored;
+        }
+
         syncBaseline(stored);
-        return enabled ? stored : vanillaBaseline;
+        return vanillaBaseline;
     }
 
-    /** 关掉扩展后<strong>实际生效</strong>的亮度 (供切换热键回显, 让玩家知道画面接下来是什么亮度) */
+    /** 关掉扩展后<strong>实际生效</strong>的亮度 (供切换热键写值与回显) */
     public static double baselineGamma()
     {
         return vanillaBaseline;
+    }
+
+    /**
+     * 启动时用 options.txt 里读到的值校准一次基准 —— 即使扩展是开着的。
+     *
+     * <p>那个值可能就是上次关闭扩展时写回的原版亮度。不校准的话, 本会话里基准会停在兜底值,
+     * 玩家把扩展打开后一路调高再关掉时, 就回不到上次的原版亮度了。扩展打开期间也不会有别的校准机会
+     * (见 {@link #effectiveGamma(double)} 有意不在打开状态下校准), 所以必须在启动时补这一次。
+     *
+     * @param stored 启动时 {@code Options.gamma} 的存储值
+     */
+    public static void initializeBaseline(double stored)
+    {
+        syncBaseline(stored);
     }
 
     /**

@@ -10,14 +10,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * 亮度扩展开关的<strong>生效点</strong>: 决定实际参与渲染的亮度值。
+ * 亮度扩展开关的<strong>渲染兜底</strong>: 关闭状态下把超出原版范围的亮度换成基准值。
  *
  * <p>{@code LightTexture#updateLightTexture} 里的
  * {@code float f14 = this.minecraft.options.gamma().get().floatValue();}
  * 是全 Minecraft <strong>唯一</strong>读取 {@code options.gamma()} 的地方 (已对整个源码核实)。
- * 所以亮度扩展开关只需在这里把值压回去, 就能做到
- * "滑块随便拖到 1000%, 但功能关着时亮度按原版来", 同时完全不碰存储值
- * —— 存储值不动, 开关来回切和重启都不会丢玩家设置。
+ *
+ * <p>开关本身会直接改存储值 (见 {@link ExtendedGamma#toggle(double)}), 所以正常情况下这里
+ * 拿到的已经是在用的值, 原样返回即可。它只兜底关闭状态下存储值仍可能超出 100% 的两条路径:
+ * 启动时配置为关闭而 options.txt 还留着扩展值 (首 tick 写回之前), 以及关闭期间在界面里
+ * 把滑块拖到 100% 以上。这两条路径下"关了却仍然按扩展值渲染"会让人以为开关失效。
  *
  * <p><strong>为什么用 {@code ordinal = 1}</strong>: {@code updateLightTexture} 里有<strong>两处</strong>
  * {@code OptionInstance.get()} (偏移 76 和 612), 亮度那次是第二处, 所以只靠 target 无法唯一定位。

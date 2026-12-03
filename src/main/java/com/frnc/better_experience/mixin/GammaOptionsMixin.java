@@ -30,8 +30,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * <p><strong>为什么无条件替换、不看配置</strong>: {@code Options} 只构造一次, 而伽马扩展开关
  * 是可以在游戏内切换的。若在配置为 false 时装回原版实例, 运行时就再也换不回扩展实现了。
- * 因此这里始终装入扩展取值集合 (0.0–10.0 恒定); 开关只决定这个值<strong>生不生效</strong>,
- * 由 {@link com.frnc.better_experience.mixin.GammaLightTextureMixin} 在渲染读取处处理,
+ * 因此这里始终装入扩展取值集合 (0.0–10.0 恒定); 游戏内开关会直接改写这个值
+ * (关闭时写回原版范围内的基准, 见 {@link com.frnc.better_experience.gamma.ExtendedGamma#toggle(double)}),
  * 而配置项 {@code extendedGammaEnabled} 只决定开关的初值。
  *
  * <p>目标是原版类, 方法名 {@code <init>} 与字段名 {@code gamma} 都要经
