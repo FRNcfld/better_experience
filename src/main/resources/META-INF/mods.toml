@@ -28,3 +28,13 @@ description='''原版体验优化：二段跳、鞘翅飞行开关、掉落物�
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+# JEI：可选联动（配方快速参考页 / 异步启动优化）。装了才生效，没装不影响主功能，
+# 因此 mandatory=false；versionRange 用 "*"，软依赖不必因玩家版本偏旧而报错。
+# side=CLIENT 因为 JEI 本身只在客户端有意义。
+[[dependencies.${mod_id}]]
+    modId="jei"
+    mandatory=false
+    versionRange="*"
+    ordering="NONE"
+    side="CLIENT"

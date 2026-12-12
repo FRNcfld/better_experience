@@ -26,7 +26,7 @@ import java.util.function.Consumer;
 public abstract class RuntimeEventSubscriptionsMixin
 {
     @ModifyVariable(method = "register", at = @At("HEAD"), argsOnly = true)
-    private static Consumer<Event> betterExperience$deferRuntimeEvent(Consumer<Event> consumer)
+    private Consumer<Event> betterExperience$deferRuntimeEvent(Consumer<Event> consumer)
     {
         return event -> {
             if (!AsyncJeiStart.inWorker())

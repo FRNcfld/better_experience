@@ -117,7 +117,7 @@ repositories {
     // maven { name = "Jared's maven"; url = "https://maven.blamejared.com/" }
     // maven { name = "ModMaven"; url = "https://modmaven.dev" }
 
-    // JEI（Modrinth）。用 项目 ID + 版本 ID 锁定 1.20.1 Forge 15.75.0.244，
+    // JEI（Modrinth）。用 项目 ID + 版本 ID 锁定 1.20.1 Forge 最新版 15.75.0.244，
     // 避免只写版本号时解析到别的 MC 版本。
     maven {
         url "https://api.modrinth.com/maven"
