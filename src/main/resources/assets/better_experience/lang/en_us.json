@@ -37,5 +37,11 @@
     "jei.better_experience.reference.grindstone_cost": "XP Cost: none (returns a little XP after use)",
     "jei.better_experience.reference.combine": "Combines with existing enchantments: %s",
     "jei.better_experience.reference.combine_yes": "Yes",
-    "jei.better_experience.reference.combine_no": "No (conflicts with %s)"
+    "jei.better_experience.reference.combine_no": "No (conflicts with %s)",
+    "better_experience.jei.anvil_info.title": "Anvil Quick Reference",
+    "better_experience.jei.enchant_info.description_placeholder": "Applies this enchantment to every item listed on the left.",
+    "better_experience.jei.repair_material_info.title": "Repair Material",
+    "better_experience.jei.repair_material_info.description_placeholder": "Place the material together with a damaged tool in an anvil to repair durability.",
+    "better_experience.jei.tool_repair_info.title": "Merge Two Damaged Tools",
+    "better_experience.jei.tool_repair_info.description_placeholder": "Combine two identical damaged tools in an anvil to merge their durability."
 }

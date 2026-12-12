@@ -37,5 +37,11 @@
     "jei.better_experience.reference.grindstone_cost": "经验代价：不消耗（操作后返还少量经验）",
     "jei.better_experience.reference.combine": "可与已有附魔合并：%s",
     "jei.better_experience.reference.combine_yes": "是",
-    "jei.better_experience.reference.combine_no": "否（与 %s 冲突）"
+    "jei.better_experience.reference.combine_no": "否（与 %s 冲突）",
+    "better_experience.jei.anvil_info.title": "铁砧功能速查",
+    "better_experience.jei.enchant_info.description_placeholder": "该附魔可应用于左侧列出的全部物品。",
+    "better_experience.jei.repair_material_info.title": "修理材料",
+    "better_experience.jei.repair_material_info.description_placeholder": "在铁砧中把材料与受损工具一起放入即可修复耐久。",
+    "better_experience.jei.tool_repair_info.title": "同名工具合并修理",
+    "better_experience.jei.tool_repair_info.description_placeholder": "把两件相同的受损工具放进铁砧，可合并它们的耐久。"
 }
