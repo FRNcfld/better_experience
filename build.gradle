@@ -116,6 +116,15 @@ repositories {
     // JEI 等可选前置需要时再打开：
     // maven { name = "Jared's maven"; url = "https://maven.blamejared.com/" }
     // maven { name = "ModMaven"; url = "https://modmaven.dev" }
+
+    // JEI（Modrinth）。用 项目 ID + 版本 ID 锁定 1.20.1 Forge 15.75.0.244，
+    // 避免只写版本号时解析到别的 MC 版本。
+    maven {
+        url "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 dependencies {
@@ -134,6 +143,17 @@ dependencies {
     // 可选前置示例（JEI）：compileOnly 用于编译，runtimeOnly 用于开发环境运行。
     // compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:15.20.0.134")
     // runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:15.20.0.134")
+
+    // JEI 性能整合：mixin 的目标类与少量方法参数类型来自 JEI 本体，编译期需要。
+    // 运行期由整合包提供，所以只用 compileOnly；开发环境要测 JEI 相关功能时，
+    // 把 JEI 的 jar 丢进 run/mods 即可（不 runtimeOnly，避免 JEI 的传递依赖缺失导致 dev 启动失败）。
+    compileOnly fg.deobf("maven.modrinth:u6dRKJwZ:8v3RFqan")
+
+    // MixinExtras：异步 JEI 启动需要 @WrapOperation 精确替换 JEI 内部的调用点。
+    // 运行期由整合包提供（Create 6 的 jar-in-jar 自带 mixinextras-forge 0.4.1）；
+    // 开发环境显式给出，否则 dev 跑到 mixin 应用阶段会报找不到 @WrapOperation。
+    compileOnly "io.github.llamalad7:mixinextras-forge:0.4.1"
+    runtimeOnly "io.github.llamalad7:mixinextras-forge:0.4.1"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

@@ -27,5 +27,15 @@
     "enchantment.better_experience.ocean_blessing": "海洋之祝",
     "enchantment.better_experience.ocean_blessing.desc": "解除本三叉戟上激流的水 / 雨限制与引雷的雷雨天限制，\n并让穿刺的加伤对所有生物生效",
     "enchantment.better_experience.chunk_devourer": "区块吞噬者",
-    "enchantment.better_experience.chunk_devourer.desc": "钻石镐及以上专属。\n挖掘方块时，删除以该方块所在区块为中心的一整片区块：\n1 级 1 个区块，2 级 3×3 共 9 个，3 级 5×5 共 25 个；\n范围自世界底部至建筑上限，只保留你脚下那一列。"
+    "enchantment.better_experience.chunk_devourer.desc": "钻石镐及以上专属。\n挖掘方块时，删除以该方块所在区块为中心的一整片区块：\n1 级 1 个区块，2 级 3×3 共 9 个，3 级 5×5 共 25 个；\n范围自世界底部至建筑上限，只保留你脚下那一列。",
+    "jei.better_experience.category.anvil_reference": "铁砧·快速参考",
+    "jei.better_experience.category.grindstone_reference": "砂轮·快速参考",
+    "jei.better_experience.reference.enchantment": "附魔：%s",
+    "jei.better_experience.reference.max_level": "最高等级：%s",
+    "jei.better_experience.reference.items": "适配物品：%s",
+    "jei.better_experience.reference.anvil_cost": "经验代价：附魔书合成基础 %s~%s 级",
+    "jei.better_experience.reference.grindstone_cost": "经验代价：不消耗（操作后返还少量经验）",
+    "jei.better_experience.reference.combine": "可与已有附魔合并：%s",
+    "jei.better_experience.reference.combine_yes": "是",
+    "jei.better_experience.reference.combine_no": "否（与 %s 冲突）"
 }

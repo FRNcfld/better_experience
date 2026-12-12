@@ -27,5 +27,15 @@
     "enchantment.better_experience.ocean_blessing": "Ocean's Blessing",
     "enchantment.better_experience.ocean_blessing.desc": "Lifts the water / weather requirements of Riptide and Channeling on this trident,\nand makes Impaling's bonus damage apply to any mob",
     "enchantment.better_experience.chunk_devourer": "Chunk Devourer",
-    "enchantment.better_experience.chunk_devourer.desc": "Diamond pickaxe or better only.\nMining a block deletes the whole area of chunks around the chunk it is in:\nlevel 1 = 1 chunk, level 2 = 3x3 (9), level 3 = 5x5 (25).\nThe area spans from the world bottom up to the build limit; only the column under you is kept."
+    "enchantment.better_experience.chunk_devourer.desc": "Diamond pickaxe or better only.\nMining a block deletes the whole area of chunks around the chunk it is in:\nlevel 1 = 1 chunk, level 2 = 3x3 (9), level 3 = 5x5 (25).\nThe area spans from the world bottom up to the build limit; only the column under you is kept.",
+    "jei.better_experience.category.anvil_reference": "Anvil Quick Reference",
+    "jei.better_experience.category.grindstone_reference": "Grindstone Quick Reference",
+    "jei.better_experience.reference.enchantment": "Enchantment: %s",
+    "jei.better_experience.reference.max_level": "Max Level: %s",
+    "jei.better_experience.reference.items": "Applicable Items: %s",
+    "jei.better_experience.reference.anvil_cost": "XP Cost: base %s~%s levels from enchanted book",
+    "jei.better_experience.reference.grindstone_cost": "XP Cost: none (returns a little XP after use)",
+    "jei.better_experience.reference.combine": "Combines with existing enchantments: %s",
+    "jei.better_experience.reference.combine_yes": "Yes",
+    "jei.better_experience.reference.combine_no": "No (conflicts with %s)"
 }

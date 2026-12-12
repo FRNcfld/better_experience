@@ -32,6 +32,11 @@
         "SpyglassGuiMixin",
         "SpyglassScopingMixin",
         "SpyglassScrollMixin",
-        "SpyglassSmoothCameraMixin"
+        "SpyglassSmoothCameraMixin",
+        "jei.AnvilRecipeMakerMixin",
+        "jei.GrindstoneRecipeMakerMixin",
+        "jei.JeiStarterMixin",
+        "jei.PluginCallerMixin",
+        "jei.RuntimeEventSubscriptionsMixin"
     ]
 }

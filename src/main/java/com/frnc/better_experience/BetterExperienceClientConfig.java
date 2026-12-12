@@ -9,6 +9,9 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * 客户端配置, 生成在 {@code config/better_experience-client.toml}。
  *
@@ -71,6 +74,54 @@ public class BetterExperienceClientConfig
                      "手改这里只会在下次开镜时被覆盖")
             .defineInRange("spyglassZoom", 10.0D, 1.0D, 10.0D);
 
+    // ==================== JEI 性能整合 ====================
+    static
+    {
+        BUILDER.pop();
+        BUILDER.comment("JEI 性能整合: 后台加载 JEI、裁剪 JEI 自动生成的高成本配方、计时日志",
+                        "全部关闭时行为与 JEI 原版完全一致")
+                .push("jei");
+    }
+
+    private static final ForgeConfigSpec.BooleanValue JEI_ASYNC_START = BUILDER
+            .comment("进服后在后台线程加载 JEI, 主线程只做最后的交接, 避免进世界时卡住",
+                     "关闭后 JEI 回到原版的同步启动 (进世界时冻结到加载完成)")
+            .define("asyncStart", true);
+
+    private static final ForgeConfigSpec.ConfigValue<List<? extends String>> JEI_RENDER_THREAD_PLUGINS = BUILDER
+            .comment("必须留在主线程执行的 JEI 插件 id",
+                     "默认 kubejs:jei (脚本在客户端跑) 与 spore:jei_plugin (分类构造时读物品标签)")
+            .defineListAllowEmpty(List.of("renderThreadPlugins"),
+                    List.of("kubejs:jei", "spore:jei_plugin"),
+                    o -> o instanceof String);
+
+    private static final ForgeConfigSpec.BooleanValue JEI_SKIP_ANVIL_ENCHANT = BUILDER
+            .comment("不生成 JEI 的铁砧「书附魔」配方",
+                     "JEI 为「每个可附魔物品 × 每个附魔 × 每个等级」各建一条, 大包可达十几万条")
+            .define("skipAnvilEnchantmentRecipes", true);
+
+    private static final ForgeConfigSpec.BooleanValue JEI_SKIP_ANVIL_REPAIR = BUILDER
+            .comment("不生成 JEI 的铁砧「修理」配方 (原版固定 15 组材料, 成本不大, 但同样可以省掉)")
+            .define("skipAnvilRepairRecipes", true);
+
+    private static final ForgeConfigSpec.BooleanValue JEI_SKIP_GRINDSTONE_DISENCHANT = BUILDER
+            .comment("不生成 JEI 的砂轮「祛魔」配方",
+                     "JEI 为「每个可损坏物品 × 每个附魔」各建一条, 是四类里最大的一族")
+            .define("skipGrindstoneDisenchantingRecipes", true);
+
+    private static final ForgeConfigSpec.BooleanValue JEI_SKIP_GRINDSTONE_REPAIR = BUILDER
+            .comment("不生成 JEI 的砂轮「修理」配方")
+            .define("skipGrindstoneRepairRecipes", true);
+
+    private static final ForgeConfigSpec.BooleanValue JEI_QUICK_REFERENCE = BUILDER
+            .comment("总开关: 打开时裁剪下列合成配方, 并用本模组的「快速参考页」替代原版 JEI 页面",
+                     "关闭时整套退回 JEI 原版: 不裁剪、不隐藏原版分类、不注册快速参考页")
+            .define("quickReferencePages", true);
+
+    private static final ForgeConfigSpec.BooleanValue JEI_LOG_TIMINGS = BUILDER
+            .comment("在日志里打印 JEI 各阶段耗时 (插件加载/配方注册/交接), 用于对比优化前后的收益")
+            .define("logTimings", false);
+
     // ==================== 收尾 ====================
     static
     {
@@ -89,6 +140,16 @@ public class BetterExperienceClientConfig
     public static SpyglassOverlayStyle spyglassOverlay = SpyglassOverlayStyle.DEFAULT;
     public static double spyglassZoom = 10.0D;
 
+    // JEI 性能整合
+    public static boolean jeiAsyncStart = true;
+    public static List<String> jeiRenderThreadPlugins = List.of("kubejs:jei", "spore:jei_plugin");
+    public static boolean skipAnvilEnchantmentRecipes = true;
+    public static boolean skipAnvilRepairRecipes = true;
+    public static boolean skipGrindstoneDisenchantingRecipes = true;
+    public static boolean skipGrindstoneRepairRecipes = true;
+    public static boolean quickReferencePages = true;
+    public static boolean logTimings = false;
+
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event)
     {
@@ -104,6 +165,15 @@ public class BetterExperienceClientConfig
         spyglassSmoothCamera = SPYGLASS_SMOOTH_CAMERA.get();
         spyglassOverlay = SPYGLASS_OVERLAY.get();
         spyglassZoom = SPYGLASS_ZOOM.get();
+
+        jeiAsyncStart = JEI_ASYNC_START.get();
+        jeiRenderThreadPlugins = new ArrayList<>(JEI_RENDER_THREAD_PLUGINS.get());
+        skipAnvilEnchantmentRecipes = JEI_SKIP_ANVIL_ENCHANT.get();
+        skipAnvilRepairRecipes = JEI_SKIP_ANVIL_REPAIR.get();
+        skipGrindstoneDisenchantingRecipes = JEI_SKIP_GRINDSTONE_DISENCHANT.get();
+        skipGrindstoneRepairRecipes = JEI_SKIP_GRINDSTONE_REPAIR.get();
+        quickReferencePages = JEI_QUICK_REFERENCE.get();
+        logTimings = JEI_LOG_TIMINGS.get();
     }
 
     /** 把当前缩放倍数写回配置文件 (由 {@code SpyglassZoom} 在停止开镜时调用) */
