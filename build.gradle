@@ -150,9 +150,12 @@ dependencies {
     compileOnly fg.deobf("maven.modrinth:u6dRKJwZ:8v3RFqan")
 
     // MixinExtras：异步 JEI 启动需要 @WrapOperation 精确替换 JEI 内部的调用点。
+    // mixinextras-forge 的 jar 里只有 Forge 平台类，@WrapOperation / Operation 等注解类
+    // 位于其内嵌的 META-INF/jars/MixinExtras-*.jar 中，javac 看不到，所以编译期必须
+    // 另外引入 mixinextras-common（官方 ForgeGradle 写法：compileOnly(annotationProcessor(...))）。
     // 运行期由整合包提供（Create 6 的 jar-in-jar 自带 mixinextras-forge 0.4.1）；
     // 开发环境显式给出，否则 dev 跑到 mixin 应用阶段会报找不到 @WrapOperation。
-    compileOnly "io.github.llamalad7:mixinextras-forge:0.4.1"
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1"))
     runtimeOnly "io.github.llamalad7:mixinextras-forge:0.4.1"
 }
 

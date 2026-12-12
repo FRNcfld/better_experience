@@ -5,6 +5,7 @@ import com.frnc.better_experience.jei.async.AsyncJeiStart;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import mezz.jei.api.IModPlugin;
+import mezz.jei.library.load.PluginCaller;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -21,7 +22,7 @@ import java.util.function.Consumer;
  * <p>默认白名单：{@code kubejs:jei}（客户端脚本）与 {@code spore:jei_plugin}
  * （手术分类构造时读物品标签，标签在主线程同步后才可靠）。</p>
  */
-@Mixin(targets = "mezz.jei.library.load.PluginCaller", remap = false)
+@Mixin(value = PluginCaller.class, remap = false)
 public abstract class PluginCallerMixin
 {
     @WrapOperation(

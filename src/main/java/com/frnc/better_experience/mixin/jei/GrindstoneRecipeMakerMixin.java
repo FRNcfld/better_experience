@@ -3,6 +3,7 @@ package com.frnc.better_experience.mixin.jei;
 import com.frnc.better_experience.jei.JeiPerf;
 import mezz.jei.api.runtime.IIngredientManager;
 import mezz.jei.common.platform.IPlatformRecipeHelper;
+import mezz.jei.library.plugins.vanilla.grindstone.GrindstoneRecipeMaker;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,7 +28,7 @@ import java.util.stream.Stream;
  * <p>注意：这两个方法带参数（{@code IPlatformRecipeHelper} / {@code GrindstoneMenu} 等），
  * 注入用的 handler 必须逐一列出同样的参数类型，最后一个参数才是回调信息。</p>
  */
-@Mixin(targets = "mezz.jei.library.plugins.vanilla.grindstone.GrindstoneRecipeMaker")
+@Mixin(GrindstoneRecipeMaker.class)
 public abstract class GrindstoneRecipeMakerMixin
 {
     @Inject(

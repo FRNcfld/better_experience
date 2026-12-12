@@ -2,6 +2,7 @@ package com.frnc.better_experience.mixin.jei;
 
 import com.frnc.better_experience.jei.async.AsyncJeiStart;
 import mezz.jei.common.Internal;
+import mezz.jei.forge.events.RuntimeEventSubscriptions;
 import net.minecraftforge.eventbus.api.Event;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +22,7 @@ import java.util.function.Consumer;
  *   <li>runtime 还不存在 → 丢弃该事件（后续 setRuntime 时会再发一次）。</li>
  * </ul>
  */
-@Mixin(targets = "mezz.jei.forge.events.RuntimeEventSubscriptions", remap = false)
+@Mixin(value = RuntimeEventSubscriptions.class, remap = false)
 public abstract class RuntimeEventSubscriptionsMixin
 {
     @ModifyVariable(method = "register", at = @At("HEAD"), argsOnly = true)

@@ -69,6 +69,9 @@ public interface StepHeightCompatMixin
      * <p>方法体等同于 Forge 的原始实现，只是补回了 attributeslib 玩家分支漏掉的那一项。
      * 写成 {@code default} 是为了和 attributeslib 的写法保持一致（接口方法本来就是 public，
      * 这里也不打算依赖 Mixin 的可见性自动对齐）。
+     *
+     * @author FRNc
+     * @reason 修复 attributeslib 玩家分支丢失原版基准，导致上坡高度归零的问题（见类注释）
      */
     @Overwrite(remap = false)
     default float getStepHeight()

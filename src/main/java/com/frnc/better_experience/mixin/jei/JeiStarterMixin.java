@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.runtime.IJeiRuntime;
+import mezz.jei.library.startup.JeiStarter;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,7 +33,7 @@ import java.util.function.Consumer;
  *
  * <p>{@code stop()} 的 HEAD 等待后台线程退出，避免卸载世界时后台还在读已释放的对象。</p>
  */
-@Mixin(targets = "mezz.jei.library.startup.JeiStarter", remap = false)
+@Mixin(value = JeiStarter.class, remap = false)
 public abstract class JeiStarterMixin
 {
     @Inject(method = "start", at = @At("HEAD"), cancellable = true)
@@ -51,7 +52,7 @@ public abstract class JeiStarterMixin
 
         Object self = this;
         AsyncJeiStart.launch(
-                () -> ((mezz.jei.library.startup.JeiStarter) self).start(),
+                () -> ((JeiStarter) self).start(),
                 () -> {
                 },
                 () -> false);
@@ -89,7 +90,7 @@ public abstract class JeiStarterMixin
             method = "start",
             at = @At(value = "INVOKE",
                     target = "Lmezz/jei/library/startup/JeiStarter;verifyClientRecipes(Lnet/minecraft/client/Minecraft;)V"))
-    private void betterExperience$verifyOnRenderThread(mezz.jei.library.startup.JeiStarter starter, Minecraft minecraft,
+    private void betterExperience$verifyOnRenderThread(JeiStarter starter, Minecraft minecraft,
                                                        Operation<Void> original)
     {
         AsyncJeiStart.onRenderThread(() -> original.call(starter, minecraft));

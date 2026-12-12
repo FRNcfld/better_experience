@@ -1,6 +1,7 @@
 package com.frnc.better_experience.mixin.jei;
 
 import com.frnc.better_experience.jei.JeiPerf;
+import mezz.jei.library.plugins.vanilla.anvil.AnvilRecipeMaker;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,9 +24,9 @@ import java.util.stream.Stream;
  * 这两项在 {@code [jei]} 里各有独立开关，可单独把某一族的 JEI 页面要回来。</p>
  *
  * <p>JEI 是模组类，方法名不做 SRG 重映射，所以 {@code remap = false} 直接按字面名匹配；
- * 目标用 {@code targets} 字符串给出，JEI 未安装时本 mixin 自然不生效。</p>
+ * JEI 只是 compileOnly，运行期未安装时目标类解析不到，本 mixin 自然不生效。</p>
  */
-@Mixin(targets = "mezz.jei.library.plugins.vanilla.anvil.AnvilRecipeMaker")
+@Mixin(AnvilRecipeMaker.class)
 public abstract class AnvilRecipeMakerMixin
 {
     @Inject(
